@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `make run` (wrangler dev --env dev). Never commit .dev.vars.
+GEMINI_API_KEY=
+HASH_SECRET=change-me-to-32-plus-random-characters
+# Cloudflare's public always-pass Turnstile test secret (dev only)
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

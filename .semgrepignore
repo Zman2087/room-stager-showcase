@@ -1,0 +1,9 @@
+# semgrep reads this from the scan root. It replaces semgrep's defaults, which also skip .gitignore'd
+# files only inside a git checkout (not when a part of a monorepo is scanned on its own).
+node_modules/
+dist/
+coverage/
+.wrangler/
+# Local secrets file (gitignored) and its template, which holds only Cloudflare's public always-pass Turnstile test secret
+.dev.vars
+.dev.vars.example

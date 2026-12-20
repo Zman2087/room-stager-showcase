@@ -1,0 +1,84 @@
+// Room Stager: Cloudflare Workers config. Production is the top level; `env.dev` is the preview.
+// Nothing here is created yet: see docs/deploy.md for the one-time setup and go-live steps.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "room-stager",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Production domain: decided at go-live (see docs/deploy.md). Empty until then so nothing is taken over.
+  "routes": [],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Every request goes through the Worker so static files get the same security headers and host check.
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "room-stager", "database_id": "REPLACE_WITH_PROD_D1_ID", "migrations_dir": "migrations" }
+  ],
+  "ratelimits": [
+    { "name": "STAGE_LIMITER", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "SHOP_LIMITER", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } },
+    { "name": "CHECK_LIMITER", "namespace_id": "4103", "simple": { "limit": 60, "period": 60 } },
+    { "name": "SIGNIN_LIMITER", "namespace_id": "4104", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 16 * * *"] }, // 03:17 Sydney (AEDT): housekeeping
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ALLOWED_HOSTS": "REPLACE_WITH_PROD_HOST",
+    "TERMS_VERSION": "2026-12-18",
+    "TURNSTILE_SITE_KEY": "REPLACE_WITH_TURNSTILE_SITE_KEY",
+    "DAILY_SPEND_CAP_USD": "10",
+    "AGENCY_DAILY_USD": "3",
+    "SHOP_MONTHLY_CAP": "100",
+    "STAGE_COST_USD": "0.05",
+    "SHOP_COST_USD": "0.15",
+    "DETECT_COST_USD": "0.01",
+    "STAGE_MODEL": "gemini-nano-banana-3",
+    "SHOP_MODEL": "gemini-3.8-flash",
+    // Per-item reverse image search (Cloud Vision). "on" only after the Vision API is enabled for the key.
+    "SHOP_IMAGE_SEARCH": "off",
+    "VISION_COST_USD": "0.0035",
+    "VISION_MONTHLY_UNITS": "300"
+  },
+  // Secrets (wrangler secret put): GEMINI_API_KEY, HASH_SECRET, TURNSTILE_SECRET, VISION_API_KEY (optional)
+
+  "env": {
+    "dev": {
+      "name": "room-stager-dev",
+      "workers_dev": true,
+      "routes": [],
+      "d1_databases": [
+        { "binding": "DB", "database_name": "room-stager-dev", "database_id": "REPLACE_WITH_DEV_D1_ID", "migrations_dir": "migrations" }
+      ],
+      "ratelimits": [
+        { "name": "STAGE_LIMITER", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } },
+        { "name": "SHOP_LIMITER", "namespace_id": "4202", "simple": { "limit": 3, "period": 60 } },
+        { "name": "CHECK_LIMITER", "namespace_id": "4203", "simple": { "limit": 60, "period": 60 } },
+        { "name": "SIGNIN_LIMITER", "namespace_id": "4204", "simple": { "limit": 10, "period": 60 } }
+      ],
+      "triggers": { "crons": ["17 16 * * *"] },
+      "vars": {
+        "ENVIRONMENT": "dev",
+        "ALLOWED_HOSTS": "localhost:8787,127.0.0.1:8787,room-stager-dev.REPLACE_WITH_SUBDOMAIN.workers.dev",
+        "TERMS_VERSION": "2026-12-18",
+        // Cloudflare's public always-pass test key; pair it with the test secret in .dev.vars
+        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+        "DAILY_SPEND_CAP_USD": "5",
+        "AGENCY_DAILY_USD": "1",
+        "SHOP_MONTHLY_CAP": "100",
+        "STAGE_COST_USD": "0.05",
+        "SHOP_COST_USD": "0.15",
+        "DETECT_COST_USD": "0.01",
+        "STAGE_MODEL": "gemini-nano-banana-3",
+        "SHOP_MODEL": "gemini-3.8-flash",
+        "SHOP_IMAGE_SEARCH": "off",
+        "VISION_COST_USD": "0.0035",
+        "VISION_MONTHLY_UNITS": "300"
+      }
+    }
+  }
+}

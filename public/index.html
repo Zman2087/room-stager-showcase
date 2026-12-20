@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Room Stager</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;900&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the app</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Room Stager home">
+    <svg class="arc" viewBox="0 0 40 16" aria-hidden="true"><path d="M8 14V7l12-5 12 5v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 14h32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span class="word">Room Stager</span>
+  </a>
+  <div class="who">
+    <span class="meter" id="meter" hidden><span class="meter-bar"><span id="meterFill"></span></span><span id="meterText"></span></span>
+    <span class="acct" id="acct" hidden></span>
+    <button class="ghost small" id="signOut" type="button" hidden>Sign out</button>
+  </div>
+</header>
+
+<!-- Sign in -->
+<section class="signin" id="signin" hidden aria-labelledby="signinTitle">
+  <div class="tile narrow">
+    <p class="kicker">Room Stager</p>
+    <h1 id="signinTitle">Sign in</h1>
+    <p class="lede">Virtually stage listing photos in about half a minute. Every image is labelled "Virtually staged".</p>
+    <form id="emailForm" hidden novalidate>
+      <label for="email">Work email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <div id="turnstileEmail" class="turnstile"></div>
+      <button class="pill" type="submit">Email me a sign-in link</button>
+    </form>
+    <form id="codeForm" hidden novalidate>
+      <label for="code">Access code</label>
+      <input id="code" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required>
+      <div id="turnstileCode" class="turnstile"></div>
+      <button class="pill" type="submit">Sign in</button>
+    </form>
+    <p class="note" id="signinMsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- App -->
+<main id="main" hidden>
+  <div class="intro">
+    <h1>Stage a room</h1>
+    <p class="lede">Add listing photos, choose what's in the room and a style, and get a furnished version back. Walls, windows, floors and fixtures stay exactly as they are.</p>
+  </div>
+
+  <div class="layout">
+    <form class="panel tile" id="controls" novalidate>
+      <fieldset>
+        <legend><span class="step">1</span> Photos</legend>
+        <label class="drop" id="drop">
+          <input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <span class="drop-main">Add photos</span>
+          <span class="drop-sub">Drop them here or choose files. JPG, PNG or WebP, up to 20 per session.</span>
+        </label>
+        <p class="warn">Remove or blur people, mail and tenants' belongings, and get tenant consent where the property is tenanted.</p>
+      </fieldset>
+
+      <fieldset class="modes">
+        <legend><span class="step">2</span> What's in the room now?</legend>
+        <div class="seg two" id="modeGroup"></div>
+        <p class="hint">Tired or furnished room? Choose <strong>Replace furniture</strong> and we'll clear it first, then stage it. Built-ins, fixtures and any wear stay as they are.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">3</span> Room</legend>
+        <label class="sr" for="room">Room type</label>
+        <select id="room"></select>
+        <p class="hint">Interiors only. Balconies and alfresco areas get furniture styling only, never changes to the outside of the building.</p>
+        <p class="hint" id="mirrorHint" hidden>Mirrored robe? Reflections are drawn by AI and may not match the room exactly. Check them before you use the photo.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="step">4</span> Style</legend>
+        <div class="styles" id="styleGroup"></div>
+        <div class="custom-style" id="customBox" hidden>
+          <label for="customStyle">Describe the style</label>
+          <input id="customStyle" type="text" maxlength="80" autocomplete="off" spellcheck="true" placeholder="e.g. French provincial, Art Deco, 70s retro">
+          <p class="hint">Furniture and decor only, up to 80 characters. Walls, windows, floors and fixtures never change.</p>
+        </div>
+      </fieldset>
+
+      <details class="own" id="ownBox">
+        <summary>Stage with your own furniture <span class="opt">optional</span></summary>
+        <p class="hint">Add up to 4 product photos, for example from a furniture store's catalogue. We'll place those pieces in the room and style the rest to match.</p>
+        <label class="drop small" id="refDrop">
+          <input id="refFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <span class="drop-main">Add product photos</span>
+        </label>
+        <ul class="refs" id="refList" aria-label="Product photos"></ul>
+      </details>
+
+      <details class="own" id="labelBox">
+        <summary>Label <span class="opt" id="labelSummary">corner badge, small</span></summary>
+        <p class="hint">Every image carries a "Virtually staged" label. You can change how it looks, not remove it.</p>
+        <div class="seg two" id="labelKind" role="radiogroup" aria-label="Label style"></div>
+        <div class="seg two" id="labelSize" role="radiogroup" aria-label="Label size"></div>
+        <div class="seg four" id="labelPos" role="radiogroup" aria-label="Badge position"></div>
+      </details>
+
+      <label class="accept" id="acceptRow">
+        <input type="checkbox" id="accept">
+        <span>I'll show "Virtually staged" on every listing that uses these images, and I won't use them to hide defects or change fixtures, size or views.</span>
+      </label>
+
+      <div class="go-row">
+        <button class="pill wide" id="go" type="submit" disabled>Stage this photo</button>
+        <button class="ghost wide" id="goAll" type="button" hidden>Stage all photos</button>
+      </div>
+      <p class="note" id="msg" role="status" aria-live="polite">Add a photo to start.</p>
+    </form>
+
+    <section class="work" aria-label="Your photos">
+      <ul class="gallery" id="gallery" aria-label="Photos in this session"></ul>
+
+      <div class="tile viewer">
+        <div class="viewer-head">
+          <h2 class="sr" id="viewerTitle">Selected photo</h2>
+          <div class="seg compact" id="compareGroup" role="radiogroup" aria-label="Compare view"></div>
+          <span class="caption" id="caption"></span>
+        </div>
+
+        <div class="stage" id="stage" data-view="slider">
+          <p class="empty" id="empty">Your before and after will show here.</p>
+          <figure class="pane before" hidden><img id="beforeImg" alt=""><figcaption class="tag">Before</figcaption></figure>
+          <figure class="pane after" hidden><img id="afterImg" alt=""><figcaption class="tag">After</figcaption></figure>
+          <input class="slider" id="slider" type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after" hidden>
+          <span class="handle" id="handle" aria-hidden="true" hidden></span>
+          <div class="busy" id="busy" hidden>
+            <span class="bar"><span></span></span>
+            <span id="busyText">Staging…</span>
+          </div>
+        </div>
+
+        <ul class="variants" id="variants" aria-label="Versions of this photo"></ul>
+
+        <div class="actions" id="actions" hidden>
+          <a class="pill small" id="dl" download href="#">Download</a>
+          <button class="ghost small" type="button" id="regen">Regenerate</button>
+          <button class="ghost small" type="button" id="shopBtn">Shop the look</button>
+          <button class="ghost small" type="button" id="dlAll">Download all</button>
+          <button class="ghost small danger" type="button" id="removePhoto">Remove photo</button>
+        </div>
+      </div>
+
+      <section class="tile shop" id="shop" hidden aria-labelledby="shopTitle">
+        <h2 id="shopTitle">Shop the look</h2>
+        <p class="hint">The staged furniture is made up, so these are similar real items from Australian stores. Prices are read from each store's page when you search. Always check the price on the store's site.</p>
+        <p class="hint" id="shopDisclosure"></p>
+        <div id="shopList" aria-live="polite"></div>
+      </section>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <p>Images are virtually staged and labelled. Tell buyers in your listing, too.</p>
+    <nav aria-label="Legal"><a href="/legal/terms">Terms</a> · <a href="/legal/privacy">Privacy</a> · <a href="/legal/acceptable-use">Acceptable use</a></nav>
+    <p>Room Stager · Images made with AI</p>
+  </footer>
+</main>
+<noscript><p class="noscript">Room Stager needs JavaScript turned on.</p></noscript>
+</body>
+</html>
